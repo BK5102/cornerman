@@ -1,0 +1,28 @@
+# Training videos of me -- never commit these
+data/raw/
+*.mov
+*.MOV
+*.mp4
+*.MP4
+*.avi
+*.mkv
+
+# Derived data (regenerable from the videos)
+data/landmarks/
+data/annotated/
+
+# MediaPipe model files (downloaded by scripts/download_model.py)
+models/
+*.task
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

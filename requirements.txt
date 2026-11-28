@@ -1,0 +1,9 @@
+mediapipe>=0.10.14
+opencv-contrib-python>=4.8   # also pulled in by mediapipe; don't add opencv-python alongside it
+numpy
+pandas
+pyarrow
+pyyaml
+matplotlib
+jupyter
+pyttsx3
