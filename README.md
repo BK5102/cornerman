@@ -17,9 +17,6 @@ training videos, so the rules can be tuned and measured before going live.
 | 4. Labels + evaluation | ⏳ waiting on Dec 5 recordings |
 | 5. Live webcam mode | ⏳ not started |
 
-`prompt.md` has the original build request and every decision since. `CLAUDE.md` has the
-working rules and key facts for AI-assisted sessions.
-
 ## Core design rule: one frame at a time
 
 The fault-detection logic takes **one frame's landmarks and a timestamp** and returns events.
@@ -46,8 +43,6 @@ runs on a saved video ("replay", which logs when a cue *would* fire) and on the 
 ```
 cornerman/
 ├── README.md                # this file: setup, how to run, why, limitations
-├── CLAUDE.md                # working rules + key facts for AI-assisted sessions
-├── prompt.md                # original build request + decision log
 ├── requirements.txt
 ├── config.yaml              # fault thresholds, cue timing (placeholders until Dec 5)
 ├── scripts/
@@ -120,7 +115,7 @@ python src/extract.py --annotate      # also write data/annotated/<video>_annota
 python src/extract.py --video IMG_0579.MOV --force   # redo one video
 ```
 
-*Why caching:* extraction takes about 3–4× the video's length on 4K footage. A video is
+*Why caching:* extraction takes about 4–6× the video's length on 4K footage. A video is
 skipped if its parquet file exists. Files are written to a temporary name and renamed at
 the end, so an interrupted run never leaves a half-written file that looks finished.
 

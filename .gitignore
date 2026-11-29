@@ -15,6 +15,11 @@ data/annotated/
 models/
 *.task
 
+# Local-only notes: README.md is the only markdown file in git
+# (CLAUDE.md, prompt.md, docs/DECISIONS.md, docs/TALKING_POINTS.md stay on this machine)
+*.md
+!README.md
+
 # Python
 .venv/
 __pycache__/
