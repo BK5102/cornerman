@@ -15,7 +15,7 @@ training videos in `data/raw/`.
 |---|---|---|
 | 1. Setup + landmark extraction | done | `0036870` |
 | 2. Exploration notebook | done | `7fe88f8` |
-| 3. Rules + replay | **rough skeleton**: structure and tests done, thresholds are placeholders | see `git log` |
+| 3. Rules + replay | **rough skeleton**: structure and tests done, thresholds are placeholders | `3ed2d6f` |
 | 4. Labels + evaluation | not started; waiting on the Dec 5, 2026 tripod recordings | |
 | 5. Live webcam mode | not started | |
 

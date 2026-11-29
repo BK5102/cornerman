@@ -98,7 +98,7 @@ The original build request and every follow-up instruction or decision, in order
   the requested `timestamp, fault`.
 - User: "make sure u have noted down that this is a rough skeleton for milestone 3. commit
   and push. update all docs, including claude.md, prompt.md and readme.md" → created
-  `CLAUDE.md` and this file.
+  `CLAUDE.md` and this file. Committed as `3ed2d6f`.
 
 ## Next
 - **Dec 5:** record tripod footage → extract → re-tune `config.yaml` (Milestone 3 TODOs).
