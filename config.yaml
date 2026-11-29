@@ -1,0 +1,36 @@
+# cornerman fault-detection settings.
+#
+# ROUGH SKELETON (Milestone 3): these are STARTING GUESSES (Nov 28) from notebooks/explore.ipynb on 4 low-angle videos.
+# Re-tune on the Dec 5 tripod footage: camera angle shifts these numbers.
+# Heights are in torso lengths (see src/features.py). Positive = above.
+
+scale_by: torso          # "torso" or "shoulder" (shoulder collapses when side-on)
+smoothing_s: 0.15        # trailing median over this many seconds of landmarks
+min_visibility: 0.3      # ignore a landmark below this MediaPipe visibility
+
+cues:
+  cooldown_s: 3.0        # at most one spoken cue every N seconds, across all faults
+  repeat_s: 6.0          # if the same fault is still going, cue it again after this long
+
+faults:
+  hands_down:
+    enabled: true
+    # Wrist height below this = hand down. The wrist joint sits at the bottom of the
+    # glove, so a normal guard already reads ~ -0.2 to -0.4. Values are roughly the
+    # 5th percentile of each hand in guard (arm bent) across the current videos.
+    wrist_below:
+      left: -0.60        # lead hand (orthodox), naturally held a bit lower
+      right: -0.50       # rear hand
+    # Arm straighter than this = punching, so that hand isn't judged.
+    # Guard sits ~30-60 deg, punches spike to ~120-160 deg.
+    punch_elbow_deg: 100
+    punch_grace_s: 0.4   # keep ignoring the hand this long after a punch (it's returning)
+    min_duration_s: 0.8  # must stay down this long before a cue
+    message: "{side} hand up"
+
+  chin_up:
+    enabled: true
+    signal: nose_h       # "nose_h" (nose above shoulders) or "head_pitch" (nose above ears)
+    above: 0.40          # ~97th percentile of nose_h across current videos
+    min_duration_s: 0.8
+    message: "Chin down"

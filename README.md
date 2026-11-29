@@ -7,6 +7,19 @@ fault detection, and an evaluation on my own labeled training footage.
 in front of a phone. **Right now:** an offline Python version that runs on recorded
 training videos, so the rules can be tuned and measured before going live.
 
+## Status
+
+| Milestone | State |
+|---|---|
+| 1. Setup + landmark extraction | ✅ done |
+| 2. Exploration notebook | ✅ done |
+| 3. Rules + replay | 🚧 **rough skeleton**: detector, replay and tests work; thresholds in `config.yaml` are placeholders until the Dec 5 tripod footage (see the Milestone 3 TODO list) |
+| 4. Labels + evaluation | ⏳ waiting on Dec 5 recordings |
+| 5. Live webcam mode | ⏳ not started |
+
+`prompt.md` has the original build request and every decision since. `CLAUDE.md` has the
+working rules and key facts for AI-assisted sessions.
+
 ## Core design rule: one frame at a time
 
 The fault-detection logic takes **one frame's landmarks and a timestamp** and returns events.
@@ -32,19 +45,24 @@ runs on a saved video ("replay", which logs when a cue *would* fire) and on the 
 
 ```
 cornerman/
+├── README.md                # this file: setup, how to run, why, limitations
+├── CLAUDE.md                # working rules + key facts for AI-assisted sessions
+├── prompt.md                # original build request + decision log
 ├── requirements.txt
-├── config.yaml              # fault thresholds, cue timing            (milestone 3)
+├── config.yaml              # fault thresholds, cue timing (placeholders until Dec 5)
 ├── scripts/
 │   └── download_model.py    # fetches the PoseLandmarker .task model
 ├── src/
 │   ├── pose.py              # PoseLandmarker wrapper + skeleton drawing (shared offline/live)
 │   ├── extract.py           # videos -> per-frame landmark parquet files
 │   ├── features.py          # one frame's landmarks -> wrist/chin/head measurements
-│   ├── rules.py             # FaultDetector.update(landmarks, t) -> events (milestone 3)
-│   ├── replay.py            # cached landmarks -> results/<video>_cues.csv (milestone 3)
+│   ├── rules.py             # FaultDetector.update(landmarks, t) -> cues (rough skeleton)
+│   ├── replay.py            # cached landmarks -> results/<video>_cues.csv
 │   ├── evaluate.py          # cues vs labels, precision/recall          (milestone 4)
 │   ├── label_tool.py        # OpenCV labeling player                    (milestone 4)
 │   └── live.py              # webcam -> detector -> spoken cue          (milestone 5)
+├── tests/
+│   └── test_rules.py        # cue logic on synthetic signals (pytest)
 ├── notebooks/
 │   └── explore.ipynb        # threshold exploration plots
 ├── labels/                  # <video>.csv: start_s, end_s, fault   (committed)
@@ -177,6 +195,66 @@ punches are and what angle separates "punching" from "guard".
 *Why trailing smoothing:* the notebook smooths with a rolling median over the **past**
 0.15 s only, because that's all the live detector will have.
 
+## Milestone 3: rules and replay (rough skeleton)
+
+```powershell
+python src/replay.py                    # every cached video -> results/<video>_cues.csv
+python src/replay.py --video IMG_0631
+python -m pytest tests                  # check the cue logic
+```
+
+Each `results/<video>_cues.csv` has `timestamp, fault, message`: when a cue *would* have
+been spoken, which fault, and the words live mode will say.
+
+**Status:** the structure is complete and tested. The thresholds in `config.yaml` are
+**starting guesses** from four low-angle videos and must be re-tuned on the Dec 5 tripod
+footage (see TODO below).
+
+### How `FaultDetector.update(landmarks, t)` decides
+
+| Step | What | Why |
+|---|---|---|
+| 1. Smooth | trailing median of landmarks over `smoothing_s` (0.15 s) | MediaPipe jitters frame to frame. A median ignores single glitched frames, and it's trailing because live mode has no future frames. |
+| 2. Features | `features.py` (same as the notebook) | Thresholds tuned in the notebook mean the same thing here. |
+| 3. Condition | is the fault happening in *this* frame? | See the two faults below. Missing or low-visibility data counts as "not happening", so the coach stays quiet rather than guessing. |
+| 4. Persistence | must hold for `min_duration_s` (0.8 s) | Single frames are noisy, and a hand passing through low during a combination isn't a fault. Only a held fault is worth interrupting you for. |
+| 5. Rate limit | max one cue per `cooldown_s` (3 s), and repeat an ongoing fault every `repeat_s` (6 s) | Back-to-back voice cues are distracting and you can't act on them all. If a second fault happens during the cooldown, it waits and is spoken when the cooldown ends (if it's still happening). |
+
+**`hands_down`**: a wrist below `wrist_below[side]` while that arm is **bent**. If the elbow
+angle is above `punch_elbow_deg` (100°), the arm is punching, and the punching hand is
+*supposed* to leave your face, so it isn't judged. It's also ignored for `punch_grace_s`
+(0.4 s) after a punch while it returns. This catches the classic faults: the rear hand
+sagging while you jab, or either hand staying low after a punch. Each hand has its own
+threshold and its own cue ("Left hand up" / "Right hand up"). The lead (left, orthodox)
+hand is often held a bit lower, so it gets a lower threshold.
+
+**`chin_up`**: `nose_h` (nose above the shoulder midpoint) above `above` (0.40, about the
+97th percentile of current footage). `signal: head_pitch` switches to nose-above-ears,
+which measures head tilt instead of overall head height. The Dec 5 deliberate chin raises
+will show which one works better.
+
+### First replay results (Nov 28, starting thresholds)
+
+Two cues across 2.7 minutes of footage, both in IMG_0631:
+- **13.2 s "Chin down": false positive.** I was walking up to the camera, not boxing.
+  The low camera angle makes the head read as high when I'm close.
+- **24.7 s "Left hand up": borderline.** The lead hand is at chest height for a moment.
+
+On these videos no condition holds longer than ~0.9 s, so the thresholds are conservative.
+Whether that's right can only be measured with labels (Milestone 4).
+
+### TODO once the tripod footage is in (Dec 5)
+- [ ] Extract the new videos and re-run the notebook. Pick `wrist_below`, `punch_elbow_deg`
+      and `chin_up.above` from the tripod footage only.
+- [ ] Choose `nose_h` vs `head_pitch` for `chin_up` using the deliberate chin raises.
+- [ ] Tune `min_duration_s`, `cooldown_s` and `repeat_s` by feel: replay a video and
+      ask "would I have wanted to hear that, then?"
+- [ ] Consider an "in position" gate: only coach when I'm at a normal distance and in
+      stance (e.g. torso length close to its usual value). That would remove false
+      positives like the 13.2 s one above.
+- [ ] Consider holding the fault state through short tracking dropouts instead of
+      resetting it (currently any missing frame resets the timer).
+
 ## Limitations (and what to do about them)
 
 **Measurement**
@@ -213,6 +291,17 @@ punches are and what angle separates "punching" from "guard".
   "pose found %" if settings change.
 - **Rotation depends on the tag.** Video from another phone or an editing app that stores
   rotation differently could come out sideways. That shows up as a low "pose found %".
+
+**Rules**
+- **Thresholds are absolute numbers tuned to one camera setup.** Moving the tripod higher
+  or lower shifts them. A future option is a short "calibration" at the start of a session
+  (stand in guard for 3 s, use that as the baseline), but that's not built yet.
+- **The coach doesn't know when I'm actually boxing.** Walking to the camera, resting
+  between rounds or adjusting the phone can trigger cues (see the 13.2 s example above).
+- **Elbow-angle punch detection is 2D,** so a jab straight at the camera can look bent and
+  be judged as a low guard hand. Side-on camera angles show extension best.
+- **Cues are ordered:** when two faults want to speak in the same frame, `hands_down`
+  goes first.
 
 **Data**
 - **Four videos (~2.7 min total) as of Nov 28.** Enough to explore, not enough to

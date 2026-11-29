@@ -7,3 +7,4 @@ pyyaml
 matplotlib
 jupyter
 pyttsx3
+pytest
