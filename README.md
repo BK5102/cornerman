@@ -11,7 +11,7 @@ training videos, so the rules can be tuned and measured before going live.
 
 > **⏸️ Project paused until January 10, 2027** (as of December 18, 2026). Milestones 1–3 are
 > as described below; no work is planned before then. The tripod footage planned for Dec 5
-> hasn't been added to the pipeline yet, so every "Dec 5" step in this README is still open
+> hasn't been recorded yet, so every "Dec 5" step in this README waits for that recording
 > and the thresholds are still placeholders.
 
 | Milestone | State |
@@ -19,7 +19,7 @@ training videos, so the rules can be tuned and measured before going live.
 | 1. Setup + landmark extraction | ✅ done |
 | 2. Exploration notebook | ✅ done |
 | 3. Rules + replay | 🚧 **rough skeleton**: detector, replay and tests work; thresholds in `config.yaml` are placeholders until the Dec 5 tripod footage (see the Milestone 3 TODO list) |
-| 4. Labels + evaluation | ⏳ waiting on Dec 5 recordings |
+| 4. Labels + evaluation | ⏳ waiting on the tripod recordings (not recorded yet) |
 | 5. Live webcam mode | ⏳ not started |
 
 ## Core design rule: one frame at a time
