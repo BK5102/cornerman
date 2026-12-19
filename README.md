@@ -9,6 +9,11 @@ training videos, so the rules can be tuned and measured before going live.
 
 ## Status
 
+> **⏸️ Project paused until January 10, 2027** (as of December 18, 2026). Milestones 1–3 are
+> as described below; no work is planned before then. The tripod footage planned for Dec 5
+> hasn't been added to the pipeline yet, so every "Dec 5" step in this README is still open
+> and the thresholds are still placeholders.
+
 | Milestone | State |
 |---|---|
 | 1. Setup + landmark extraction | ✅ done |
